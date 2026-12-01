@@ -47,7 +47,7 @@ A6 证伪信号：{指标＋阈值＋裁决日}（汇入 L1_08 S 编号总表）
   "{industry} era ends / is dead / pivot" (AWX：交易所模式换轴)
   大厂联名动作追利润池迁移 (COIN：Open USD 联盟)
 调查轮:
-  Mastercard×Bain / McKinsey 类调查 (AWX：中小企业换商意向)
+  Mastercard×Bain / McKinsey 类调查 (AWX：SME 换商意向)
 协会动态:
   IAB 类直接查官网，不用 Google News 搜协会动态
 ```
