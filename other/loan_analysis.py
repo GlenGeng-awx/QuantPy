@@ -60,32 +60,47 @@ def _rate_for_period(period):
 
 
 def build_schedule(as_of=AS_OF):
-    principal = (TOTAL_AMOUNT / MONTHS).quantize(CENT, rounding=ROUND_HALF_UP)
+    regular_principal = (TOTAL_AMOUNT / MONTHS).quantize(CENT, rounding=ROUND_HALF_UP)
 
-    events = []
+    rows = []
     for i in range(MONTHS):
         month = FIRST_MONTH.month - 1 + i
         due = date(FIRST_MONTH.year + month // 12, month % 12 + 1, PAYMENT_DAY)
         if due > as_of:
             break
-        events.append((due, i + 1, principal))
-    for when, amount in PREPAYMENTS:
+        rows.append({
+            "period": i + 1,
+            "date": due,
+            "principal": regular_principal,
+            "interest": None,
+            "rate": None,
+            "balance": None,
+        })
+    for when, prepaid_principal in PREPAYMENTS:
         if when <= as_of:
-            events.append((when, None, amount))
+            rows.append({
+                "period": None,
+                "date": when,
+                "principal": prepaid_principal,
+                "interest": None,
+                "rate": None,
+                "balance": None,
+            })
     # On the same day, apply prepayments before the scheduled installment.
-    events.sort(key=lambda event: (event[0], event[1] is not None, event[2]))
+    rows.sort(key=lambda row: (row["date"], row["period"] is not None, row["principal"]))
 
     balance = TOTAL_AMOUNT
     pending = []
-    rows = []
-    for when, period, amount in events:
+    for i, row in enumerate(rows):
         if balance == 0:
-            break
+            return rows[:i]
+        when = row["date"]
+        period = row["period"]
+        principal = row["principal"]
         if period is None:
-            if amount <= 0 or amount > balance:
+            if principal <= 0 or principal > balance:
                 raise ValueError("Prepayment must be positive and within the balance")
-            pending.append((when, amount))
-            interest = label = None
+            pending.append((when, principal))
         else:
             label, rate = _rate_for_period(period)
             balance_before_prepayments = balance
@@ -97,21 +112,13 @@ def build_schedule(as_of=AS_OF):
                 days = max((when - paid_at).days - 1, 0)
                 interest -= paid * rate / 360 * days
             interest = INTEREST_OVERRIDES.get(period, interest)
-            interest = interest.quantize(CENT, rounding=ROUND_HALF_UP)
-            pending.clear()
-            amount = min(amount, balance)
-        balance -= amount
-
-        row = {
-            "period": period,
-            "date": when,
-            "principal": amount,
-            "balance": balance,
-        }
-        if interest is not None:
-            row["interest"] = interest
+            row["interest"] = interest.quantize(CENT, rounding=ROUND_HALF_UP)
             row["rate"] = label
-        rows.append(row)
+            pending.clear()
+            principal = min(principal, balance)
+        balance -= principal
+        row["principal"] = principal
+        row["balance"] = balance
     return rows
 
 
