@@ -40,13 +40,15 @@ def load_price(stock_name):
 
 
 def get_last_close(stock_name):
+    """Return (date, price) from the last row with a valid close."""
     df = load_price(stock_name)
     if df.empty:
         raise ValueError(f"No price data for {stock_name}")
-    closes = df['close'].dropna()
-    if closes.empty:
+    valid = df.dropna(subset=['close'])
+    if valid.empty:
         raise ValueError(f"No close price for {stock_name}")
-    return closes.iloc[-1]
+    row = valid.iloc[-1]
+    return row['Date'][:10], row['close']
 
 
 def get_val(df, field, col_idx=0):

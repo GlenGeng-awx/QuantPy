@@ -2,7 +2,7 @@ from datetime import datetime
 from dateutil.relativedelta import relativedelta
 from conf import *
 from util import sort_stock_names
-from transactions import get_current_positions
+from transactions.portfolio import get_current_positions
 
 #
 # https://www.nasdaq.com/market-activity/stocks/orcl/earnings

@@ -17,7 +17,7 @@
 
 ## 本地工具箱 (用户的 python 模块 — 标准取数路径)
 
-- **持仓/账**: `python3 -m transactions.portfolio` — 分币种汇总 + cost(w/ options) 有效成本 + 期权腿; book.py 可读但没必要 (原始记录, 交易细节回查才用)
+- **持仓/账**: `python3 -m transactions` — 分币种汇总 + cost(w/ options) 有效成本 + 期权腿; book.py 可读但没必要 (原始记录, 交易细节回查才用)
 - **三表/价格下载**: `python3 -m fundamental.download {TICKER}` → financial_data/{TICKER}/*.csv + stock_data/{TICKER}_1d.csv (yfinance 股数不可信, 一律以 SEC 文件为准)
 - **财报速览**: `python3 -m fundamental.statements {TICKER}` — 格式化打印三表 (含 Normalized Income 衍生行); 无参数 = 全部已下载标的; 只想看数不动引擎时优先于 health
 - **九宫格打分**: `python3 -m fundamental.health {TICKER}` — Income/CF/BS 3×3 打分 + RISK FLAGS (较重, 做验收时才用)
